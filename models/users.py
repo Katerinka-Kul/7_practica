@@ -1,34 +1,33 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
+from pydantic import BaseModel, EmailStr
 from typing import Optional, List
-from models.events import Event
+from sqlmodel import SQLModel, Field
+from typing import Optional
 
-class User(BaseModel):
+class User(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
     email: EmailStr
-    password: str
-    events: Optional[List[Event]] = []
+    password: str 
 
-    model_config = ConfigDict(
-        json_schema_extra={
+    class Config:
+        schema_extra = {
             "example": {
-                "email": "fastapi@packt.com",  
-                "password": "strong!!!",
-                "events": []
+                "email": "fastapi@packt.com",
+                "password": "strong!!!"
             }
         }
-    )
-
-class NewUser(User):
-    pass
 
 class UserSignIn(BaseModel):
     email: EmailStr
     password: str
 
-    model_config = ConfigDict(
-        json_schema_extra={
+    class Config:
+        schema_extra = {
             "example": {
-                "email": "fastapi@packt.com",  
+                "email": "fastapi@packt.com",
                 "password": "strong!!!"
             }
         }
-    )
+
+class UserResponse(SQLModel):
+    email: EmailStr
+    event_ids: Optional[str] = ""
