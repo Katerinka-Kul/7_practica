@@ -1,49 +1,24 @@
-from fastapi import APIRouter, HTTPException, status, Depends
-from sqlmodel import Session, select
-from database.connection import get_session
+from fastapi import APIRouter, HTTPException, status
 from models.users import User, UserSignIn
 
-user_router = APIRouter(
-    tags=["User"]
-)
+user_router = APIRouter()
 
 @user_router.post("/signup")
-async def sign_new_user(user: User, session: Session = Depends(get_session)) -> dict:
-    # ѕровер€ем, существует ли пользователь с таким email
-    statement = select(User).where(User.email == user.email)
-    existing_user = session.exec(statement).first()
-    
+async def sign_user_up(user: User):
+    existing_user = await User.find_one(User.email == user.email)
     if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="User with supplied email exists already."
-        )
+        raise HTTPException(status_code=409, detail="User already exists")
     
-    session.add(user)
-    session.commit()
-    session.refresh(user)
-    
-    return {
-        "message": "User created successfully"
-    }
+    await user.create()
+    return {"message": "User created"}
 
 @user_router.post("/signin")
-async def sign_user_in(user: UserSignIn, session: Session = Depends(get_session)) -> dict:
-    statement = select(User).where(User.email == user.email)
-    user_exist = session.exec(statement).first()
-    
+async def sign_user_in(user: UserSignIn):
+    user_exist = await User.find_one(User.email == user.email)
     if not user_exist:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User with email does not exist."
-        )
+        raise HTTPException(status_code=404, detail="User not found")
     
     if user_exist.password == user.password:
-        return {
-            "message": "User signed in successfully."
-        }
+        return {"message": "Signed in"}
     
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid details passed."
-    )
+    raise HTTPException(status_code=401, detail="Invalid password")

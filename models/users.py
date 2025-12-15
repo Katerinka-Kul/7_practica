@@ -1,33 +1,14 @@
-from pydantic import BaseModel, EmailStr
 from typing import Optional, List
-from sqlmodel import SQLModel, Field
-from typing import Optional
+from beanie import Document
+from pydantic import BaseModel, EmailStr
 
-class User(SQLModel, table=True):
-    id: Optional[int] = Field(default=None, primary_key=True)
+class User(Document):
     email: EmailStr
-    password: str 
+    password: str
 
-    class Config:
-        schema_extra = {
-            "example": {
-                "email": "fastapi@packt.com",
-                "password": "strong!!!"
-            }
-        }
+    class Settings:
+        name = "users"
 
 class UserSignIn(BaseModel):
     email: EmailStr
     password: str
-
-    class Config:
-        schema_extra = {
-            "example": {
-                "email": "fastapi@packt.com",
-                "password": "strong!!!"
-            }
-        }
-
-class UserResponse(SQLModel):
-    email: EmailStr
-    event_ids: Optional[str] = ""
